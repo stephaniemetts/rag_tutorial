@@ -1,4 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
+import { readFile } from 'node:fs/promises';
+import { basename } from 'node:path';
 
 const supabase = createClient(process.env.VITE_SUPABASE_URL, process.env.VITE_SUPABASE_PUBLISHABLE_KEY)
 
@@ -20,3 +22,12 @@ if (command === 'embed') {
   const { embedding } = await call('embed', { input: arg })
   console.log(`${embedding.length} numbers: [${embedding.slice(0, 5).join(', ')}, ...]`)
 }
+
+if (command === "ingest") {
+    const result = await call("ingest", {
+        title: basename(arg),
+        content: await readFile(arg, 'utf-8'),
+    });
+    console.log(result);
+}
+
