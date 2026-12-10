@@ -12,7 +12,7 @@ export type Doc = { id: number; title: string; chunks: number }
 export type Source = { title: string; content: string; similarity: number }
 export type ChatReply = { answer: string; sources: Source[] }
 
-// TODO(06): read the documents, with how many chunks each one has, from the `documents` table
+//read the documents, with how many chunks each one has, from the `documents` table
 export async function listDocuments(): Promise<Doc[]> {
   const {data} = await supabaseUrl.from("documents").select("id, title, document_chunks(count)").order("id");
   return (data ?? []).map((d) => ({ 
@@ -22,9 +22,13 @@ export async function listDocuments(): Promise<Doc[]> {
   }));
 }
 
-// TODO(06): send the file's name and text to the `ingest` Edge Function
+//send the file's name and text to the `ingest` Edge Function
+// src/api.ts
 export async function uploadDocument(file: File): Promise<void> {
-  throw new Error(`Can't upload ${file.name} yet: the app isn't connected to Supabase`)
+  const { error } = await supabaseUrl.functions.invoke('ingest', {
+    body: { title: file.name, content: await file.text() },
+  })
+  if (error) throw error
 }
 
 // TODO(08): send the question to the `chat` Edge Function. It returns { answer, sources }.
